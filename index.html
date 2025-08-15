@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Média de Notas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes para o estilo híbrido: Inter para o corpo e Coming Soon para o título -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Coming+Soon&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #2c2c2c; /* Cinza escuro suave, mais gentil que o preto puro */
+            color: #f3e5e5; /* Cor de texto em tom pastel claro */
+        }
+        .container-hybrid {
+            background-color: #383838; /* Container um pouco mais claro */
+            border: 2px solid #5a5a5a; /* Borda sutil */
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4); /* Sombra suave para profundidade */
+        }
+        .input-hybrid {
+            background-color: #4a4a4a;
+            color: #ffffff;
+            border-color: #6a6a6a;
+            border-radius: 12px; /* Cantos mais arredondados */
+        }
+        .input-hybrid:focus {
+            border-color: #c67c7c; /* Rosa avermelhado no foco */
+            box-shadow: 0 0 0 3px rgba(198, 124, 124, 0.4);
+        }
+        .btn-hybrid {
+            background-color: #c67c7c; /* Botão em um tom de rosa avermelhado vintage */
+            border-radius: 9999px; /* Botão bem redondo */
+            font-family: 'Coming Soon', cursive; /* Fonte do título no botão */
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-hybrid:hover {
+            background-color: #d19797;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        /* Cores das mensagens de status ajustadas para o tema escuro-vintage */
+        .text-status-green { color: #a4e4a4; } /* Verde pastel */
+        .text-status-orange { color: #fcc280; } /* Laranja pastel */
+        .text-status-red { color: #e49494; } /* Rosa pastel para o vermelho */
+
+        h1 {
+            font-family: 'Coming Soon', cursive;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="container-hybrid p-8 rounded-2xl w-full max-w-md">
+        <h1 class="text-3xl font-bold text-center text-red-300 mb-6">
+            Sistema de Notas
+        </h1>
+        <p class="text-center text-gray-400 mb-8">
+            Insira as 3 notas do aluno para calcular a média.
+        </p>
+
+        <div class="space-y-4">
+            <!-- Input para a Nota 1 -->
+            <div>
+                <label for="nota1" class="block text-sm font-medium text-gray-300">Nota 1</label>
+                <input type="number" id="nota1" placeholder="Ex: 8.5" step="0.01" class="input-hybrid mt-1 block w-full shadow-sm sm:text-sm p-2 transition duration-200">
+            </div>
+            <!-- Input para a Nota 2 -->
+            <div>
+                <label for="nota2" class="block text-sm font-medium text-gray-300">Nota 2</label>
+                <input type="number" id="nota2" placeholder="Ex: 7.0" step="0.01" class="input-hybrid mt-1 block w-full shadow-sm sm:text-sm p-2 transition duration-200">
+            </div>
+            <!-- Input para a Nota 3 -->
+            <div>
+                <label for="nota3" class="block text-sm font-medium text-gray-300">Nota 3</label>
+                <input type="number" id="nota3" placeholder="Ex: 9.2" step="0.01" class="input-hybrid mt-1 block w-full shadow-sm sm:text-sm p-2 transition duration-200">
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-center">
+            <button id="calcularBtn" class="btn-hybrid w-full text-white font-semibold py-3 px-6 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-300 focus:ring-offset-gray-900">
+                Calcular Média
+            </button>
+        </div>
+
+        <div class="mt-8">
+            <h2 class="text-xl font-semibold text-center text-gray-200">
+                Resultado
+            </h2>
+            <div id="resultado" class="mt-2 text-center text-3xl font-bold text-white bg-gray-600 p-4 rounded-xl border border-gray-500">
+                <!-- A média será exibida aqui -->
+            </div>
+            <div id="statusMensagem" class="mt-2 text-center text-sm font-medium text-gray-400">
+                <!-- Mensagem de status ou erro -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calcularBtn').addEventListener('click', function() {
+            // Pega os valores dos campos de input
+            const nota1Input = document.getElementById('nota1');
+            const nota2Input = document.getElementById('nota2');
+            const nota3Input = document.getElementById('nota3');
+
+            const resultadoDiv = document.getElementById('resultado');
+            const statusDiv = document.getElementById('statusMensagem');
+
+            // Limpa resultados anteriores
+            resultadoDiv.textContent = '---';
+            statusDiv.textContent = '';
+            statusDiv.className = 'mt-2 text-center text-sm font-medium text-gray-400';
+
+            // Converte os valores de input para números
+            const nota1 = parseFloat(nota1Input.value);
+            const nota2 = parseFloat(nota2Input.value);
+            const nota3 = parseFloat(nota3Input.value);
+
+            // Valida os inputs
+            if (isNaN(nota1) || isNaN(nota2) || isNaN(nota3)) {
+                statusDiv.textContent = 'Por favor, insira todas as notas.';
+                statusDiv.className = 'mt-2 text-center text-sm font-medium text-status-red';
+                return;
+            }
+
+            if (nota1 < 0 || nota2 < 0 || nota3 < 0 || nota1 > 10 || nota2 > 10 || nota3 > 10) {
+                statusDiv.textContent = 'As notas devem estar entre 0 e 10.';
+                statusDiv.className = 'mt-2 text-center text-sm font-medium text-status-red';
+                return;
+            }
+
+            // Calcula a média
+            const media = (nota1 + nota2 + nota3) / 3;
+
+            // Exibe o resultado e atualiza a mensagem de status
+            resultadoDiv.textContent = media.toFixed(2);
+
+            if (media >= 7) {
+                statusDiv.textContent = 'Aluno aprovado! :)';
+                statusDiv.className = 'mt-2 text-center text-sm font-medium text-status-green';
+            } else if (media >= 5) {
+                statusDiv.textContent = 'Aluno em recuperação. :|';
+                statusDiv.className = 'mt-2 text-center text-sm font-medium text-status-orange';
+            } else {
+                statusDiv.textContent = 'Aluno reprovado. :(';
+                statusDiv.className = 'mt-2 text-center text-sm font-medium text-status-red';
+            }
+        });
+    </script>
+
+</body>
+</html>
+
